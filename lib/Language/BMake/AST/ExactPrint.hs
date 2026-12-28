@@ -64,12 +64,12 @@ type instance XEndIf       ExactPrint   = (Whitespace, Whitespace, Whitespace, E
 type instance XIf          ExactPrint   = (Whitespace, Whitespace, Whitespace)
 type instance XIfdef       ExactPrint   = (Whitespace, Whitespace, Whitespace)
 type instance XIfmake      ExactPrint   = (Whitespace, Whitespace, Whitespace)
-type instance XNot         ExactPrint   = ()
-type instance XAnd         ExactPrint   = ()
 type instance XOr          ExactPrint   = ()
+type instance XAnd         ExactPrint   = ()
+type instance XNot         ExactPrint   = Whitespace
 type instance XExpr        ExactPrint   = (Whitespace, Whitespace)
 -- |A logical expression in parentheses.
-type instance XExpLE       ExactPrint a = (Whitespace, Whitespace, LogicalExpr ExactPrint a)
+type instance XExpLE       ExactPrint a = (Whitespace, Whitespace, Whitespace, LogicalExpr ExactPrint a)
 type instance XECompare    ExactPrint   = Whitespace
 type instance XFor         ExactPrint   = (Whitespace, Whitespace, Whitespace, Whitespace)
 type instance XEndFor      ExactPrint   = (Whitespace, Whitespace, Whitespace, EndOfLine)
@@ -702,71 +702,73 @@ instance Pretty (Condition ExactPrint) where
                 ]
 
 instance Parsable a => Parsable (LogicalExpr ExactPrint a) where
-  -- Here we use the following grammar (in ABNF) to avoid infinite loops on
-  -- left recursion. Hope it's equivalent to what bmake actually does:
-  --
-  --   logical-expr = not-expr
-  --   not-expr     = ["!"] and-expr
-  --   and-expr     = or-expr *("&&" or-expr)
-  --   or-expr      = paren-expr *("||" paren-expr)
-  --   paren-expr   = "(" logical-expr ")" / expr
-  --
-  parse = parse >>= parseLE
-    where
-      parseLE :: Whitespace -> Parser (LogicalExpr ExactPrint a)
-      parseLE = parseNot
+    -- Here we use the following grammar (in ABNF) to avoid infinite loops
+    -- on left recursion. This is equivalent to how bmake parses them. See
+    -- its cond.c:
+    --
+    --   logical-expr = or-expr
+    --   or-expr      = and-expr *("||" and-expr)
+    --   and-expr     = term *("&&" term)
+    --   term         = "(" logical-expr ")"
+    --                / "!" term
+    --                / expr
+    parse = parse >>= parseLE
+        where
+          parseLE :: Whitespace -> Parser (LogicalExpr ExactPrint a)
+          parseLE = parseOr
 
-      parseNot :: Whitespace -> Parser (LogicalExpr ExactPrint a)
-      parseNot s0 =
-        ( do _  <- AL.char '!'
-             le <- parseAnd s0
-             pure $ Not () le
-        )
-        <|> parseAnd s0
+          parseOr :: Whitespace -> Parser (LogicalExpr ExactPrint a)
+          parseOr s0 =
+              do le  <- parseAnd s0
+                 les <- AL.many' $ AL.string "||" *> (parse >>= parseAnd)
+                 if null les
+                 then pure le
+                 else pure . Or () $ NE.fromList (le : les)
 
-      parseAnd :: Whitespace -> Parser (LogicalExpr ExactPrint a)
-      parseAnd s0 =
-        do le  <- parseOr s0
-           les <- AL.many' $ AL.string "&&" *> (parse >>= parseOr)
-           if null les
-             then pure le
-             else pure . And () $ NE.fromList (le : les)
+          parseAnd :: Whitespace -> Parser (LogicalExpr ExactPrint a)
+          parseAnd s0 =
+              do le  <- parseTerm s0
+                 les <- AL.many' $ AL.string "&&" *> (parse >>= parseTerm)
+                 if null les
+                 then pure le
+                 else pure . And () $ NE.fromList (le : les)
 
-      parseOr :: Whitespace -> Parser (LogicalExpr ExactPrint a)
-      parseOr s0 =
-        do le  <- parseParen s0
-           les <- AL.many' $ AL.string "||" *> (parse >>= parseParen)
-           if null les
-             then pure le
-             else pure . Or () $ NE.fromList (le : les)
-
-      parseParen :: Whitespace -> Parser (LogicalExpr ExactPrint a)
-      parseParen s0 =
-        ( do _  <- AL.char '('
-             le <- parse >>= parseLE
-             _  <- AL.char ')'
-             s1 <- parse
-             pure $ ExpLE (s0, s1, le)
-        )
-        <|>
-        ( do expr <- parse
-             s1   <- parse
-             pure $ Expr (s0, s1) expr
-        )
+          parseTerm :: Whitespace -> Parser (LogicalExpr ExactPrint a)
+          parseTerm s0 =
+              ( do _  <- AL.char '('
+                   le <- parse >>= parseLE
+                   s1 <- parse
+                   _  <- AL.char ')'
+                   s2 <- parse
+                   pure $ ExpLE (s0, s1, s2, le)
+              )
+              <|>
+              ( do _  <- AL.char '!'
+                   le <- parse >>= parseTerm
+                   pure $ Not s0 le
+              )
+              <|>
+              ( do expr <- parse
+                   s1   <- parse
+                   pure $ Expr (s0, s1) expr
+              )
 
 instance (Pretty a, Context a ~ ()) => Pretty (LogicalExpr ExactPrint a) where
   pretty _ le
-    | Not   ()       le'  <- le = PP.pretty '!' <> pretty () le'
-    | And   ()       les  <- le = foldlMap1' (pretty ()) ((. pretty ()) . (<>) . (<> "&&")) les
-    | Or    ()       les  <- le = foldlMap1' (pretty ()) ((. pretty ()) . (<>) . (<> "||")) les
-    | Expr  (s0, s1) expr <- le = mconcat [ pretty () s0
-                                          , pretty () expr
-                                          , pretty () s1
-                                          ]
-    | ExpLE (s0, s1, le') <- le = mconcat [ pretty () s0
-                                          , PP.parens $ pretty () le'
-                                          , pretty () s1
-                                          ]
+    | Or    () les            <- le = foldlMap1' (pretty ()) ((. pretty ()) . (<>) . (<> "||")) les
+    | And   () les            <- le = foldlMap1' (pretty ()) ((. pretty ()) . (<>) . (<> "&&")) les
+    | Not   s0 le'            <- le = mconcat [ pretty () s0
+                                              , PP.pretty '!'
+                                              , pretty () le'
+                                              ]
+    | Expr  (s0, s1) expr     <- le = mconcat [ pretty () s0
+                                              , pretty () expr
+                                              , pretty () s1
+                                              ]
+    | ExpLE (s0, s1, s2, le') <- le = mconcat [ pretty () s0
+                                              , PP.parens (pretty () le' <> pretty () s1)
+                                              , pretty () s2
+                                              ]
 
 instance Parsable (Expr ExactPrint) where
   parse = AL.choice [ EDefined  <$> parseFunc "defined"

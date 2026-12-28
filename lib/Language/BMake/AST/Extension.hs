@@ -20,9 +20,9 @@ module Language.BMake.AST.Extension
   , XIf
   , XIfdef
   , XIfmake
-  , XNot
-  , XAnd
   , XOr
+  , XAnd
+  , XNot
   , XExpr
   , XExpLE
   , XECompare
@@ -49,9 +49,9 @@ type family XEndIf       x
 type family XIf          x
 type family XIfdef       x
 type family XIfmake      x
-type family XNot         x
-type family XAnd         x
 type family XOr          x
+type family XAnd         x
+type family XNot         x
 type family XExpr        x
 type family XExpLE       x a
 type family XECompare    x

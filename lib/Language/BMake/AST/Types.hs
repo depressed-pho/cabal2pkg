@@ -489,11 +489,11 @@ deriving instance ( Eq   (XIf x)
                   ) => Eq   (Condition x)
 
 data LogicalExpr x a
-  = Not  !(XNot  x) !(LogicalExpr x a)            -- ^@!@, which is of higher precedence than @&&@.
-  | And  !(XAnd  x) !(NonEmpty (LogicalExpr x a)) -- ^@&&@, which is of higher precedence than @||@.
-  | Or   !(XOr   x) !(NonEmpty (LogicalExpr x a)) -- ^@||@
-  | Expr !(XExpr x) !a
-  | ExpLE !(XExpLE x a)                           -- ^Extended constructor
+    = Or   !(XOr   x) !(NonEmpty (LogicalExpr x a)) -- ^@||@
+    | And  !(XAnd  x) !(NonEmpty (LogicalExpr x a)) -- ^@&&@, which is of higher precedence than @||@.
+    | Not  !(XNot  x) !(LogicalExpr x a)            -- ^@!@, which is of higher precedence than @&&@.
+    | Expr !(XExpr x) !a
+    | ExpLE !(XExpLE x a)                           -- ^Extended constructor
 deriving instance ( Data x
                   , Data a
                   , Data (XNot   x)

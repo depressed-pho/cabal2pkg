@@ -98,7 +98,7 @@ ex03' = Makefile
         [ BDirective . DConditional $
           Conditional () ( NE.fromList
                            [ CondBranch
-                             (If ("", "", " ") (Not () (Expr ("", "") (EDefined "FOO"))) Nothing)
+                             (If ("", "", " ") (Not "" (Expr ("", "") (EDefined "FOO"))) Nothing)
                              (Makefile [BAssignment $ Assignment ("", "", EOL) (Value "" "FOO") ExpandThenSet [] Nothing])
                            ]
                          ) Nothing (EndIf ("", "", "", EOL) Nothing)
@@ -111,3 +111,30 @@ test =
 test =
   testCase "roundtrip example-03.mk" $
   exactPrintMakefile ex03' @?= ex03
+
+-- example-04
+ex04 :: TL.Text
+ex04 = $(makeRelativeToProject "tests/data/example-04.mk" >>= embedStringFile)
+
+ex04' :: Makefile ExactPrint
+ex04' = Makefile
+        [ BDirective . DConditional $
+          Conditional () ( NE.fromList
+                           [ CondBranch
+                             (If ("", "", " ") (And () ( NE.fromList
+                                                         [ Expr ("", " ") (EDefined "FOO")
+                                                         , Not " " (Expr ("", "") (EDefined "BAR"))
+                                                         ]
+                                                       )) Nothing)
+                             (Makefile [BAssignment $ Assignment ("", "", EOL) (Value "" "FOO") Set [] Nothing])
+                           ]
+                         ) Nothing (EndIf ("", "", "", EOL) Nothing)
+        ]
+
+test =
+    testCase "parse example-04.mk" $
+    parseMakefile ex04 @?= Right ex04'
+
+test =
+    testCase "roundtrip example-04.mk" $
+    exactPrintMakefile ex04' @?= ex04

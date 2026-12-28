@@ -8,6 +8,7 @@
 * TODO [#A] Correct the grammar for the logical expression. It's wrong. See cond.c
 Parsing =.if defined(FOO) && !defined(BAR)= would fail atm.
 =.if (${FOO} == "0")= would fail too.
+=.if ${FOO}= should be interpreted as =.if defined(FOO)=.
 
 * TODO [#A] NOTE: Makefile:99: "empty(MACHINE_ARCH:M*arm*)" can be simplified to "!${MACHINE_ARCH:M*arm*}".
 Try running pkglint on sysutils/git-annex.

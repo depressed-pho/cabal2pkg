@@ -346,9 +346,9 @@ instance Pretty a => Pretty (LogicalExpr PlainAST a) where
   type Context (LogicalExpr PlainAST a) = (Bool, Context a)
   pretty (isNested, ctx) le =
     case le of
-      Not  _ e  -> maybeParens isNested $ PP.pretty '!' <> pretty (True, ctx) e
       Or   _ es -> maybeParens isNested . sconcat . NE.intersperse " || " $ pretty (True, ctx) <$> es
       And  _ es -> maybeParens isNested . sconcat . NE.intersperse " && " $ pretty (True, ctx) <$> es
+      Not  _ e  -> maybeParens isNested $ PP.pretty '!' <> pretty (True, ctx) e
       Expr _ e  -> pretty ctx e
     where
       maybeParens :: Bool -> Doc ann -> Doc ann
