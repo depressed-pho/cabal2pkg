@@ -1,6 +1,6 @@
 # Revision history for cabal2pkg
 
-## 0.1.2.1 -- not released yet
+## 0.1.2.1 -- 2026-12-29
 
 * Fixed an issue where some `make(1)` conditionals would be incorrectly
   parsed, or rejected when they should be accepted.
