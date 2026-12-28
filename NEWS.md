@@ -4,6 +4,8 @@
 
 * Fixed an issue where some `make(1)` conditionals would be incorrectly
   parsed, or rejected when they should be accepted.
+* Fixed an issue where some `make(1)` conditionals would be rendered with
+  superfluous parentheses.
 
 ## 0.1.2 -- 2026-11-08
 

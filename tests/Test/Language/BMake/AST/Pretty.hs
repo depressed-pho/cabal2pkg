@@ -46,3 +46,40 @@ ex01' = Makefile
 test =
   testCase "generate example-01.mk" $
   prettyPrintMakefile ex01' @?= ex01
+
+-- example-03
+ex03 :: TL.Text
+ex03 = $(makeRelativeToProject "tests/data/example-03.mk" >>= embedStringFile)
+
+ex03' :: Makefile PlainAST
+ex03' = Makefile
+        [ BDirective . DConditional $
+          Conditional True
+          (NE.fromList [ CondBranch (If () (Not () (Expr () (EDefined "FOO"))) Nothing)
+                         (Makefile [BAssignment $ Assignment () (Value () "FOO") ExpandThenSet [] Nothing])
+                       ]) Nothing (EndIf () Nothing)
+        ]
+
+test =
+    testCase "generate example-03.mk" $
+    prettyPrintMakefile ex03' @?= ex03
+
+-- example-04
+ex04 :: TL.Text
+ex04 = $(makeRelativeToProject "tests/data/example-04.mk" >>= embedStringFile)
+
+ex04' :: Makefile PlainAST
+ex04' = Makefile
+        [ BDirective . DConditional $
+          Conditional True
+          (NE.fromList [ CondBranch (If () (And () (NE.fromList
+                                                    [ Expr () (EDefined "FOO")
+                                                    , Not () (Expr () (EDefined "BAR"))
+                                                    ])) Nothing)
+                         (Makefile [BAssignment $ Assignment () (Value () "FOO") Set [] Nothing])
+                       ] ) Nothing (EndIf () Nothing)
+        ]
+
+test =
+    testCase "generate example-04.mk" $
+    prettyPrintMakefile ex04' @?= ex04
