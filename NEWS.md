@@ -6,6 +6,9 @@
   parsed, or rejected when they should be accepted.
 * Fixed an issue where some `make(1)` conditionals would be rendered with
   superfluous parentheses.
+* `cabal2pkg` no longer emits conditionals like
+  `!empty(MACHINE_ARCH:M*arm*)`. It now emits simplified form
+  `${MACHINE_ARCH:M*arm*}`.
 
 ## 0.1.2 -- 2026-11-08
 

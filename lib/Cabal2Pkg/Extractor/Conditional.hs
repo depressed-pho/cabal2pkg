@@ -287,41 +287,42 @@ extractOSCond os
 extractArchCond :: C.Arch -> Condition
 extractArchCond arch
   = case arch of
-      C.I386        -> c "i386"
-      C.X86_64      -> c "x86_64"
-      C.PPC         -> c "powerpc"
-      C.PPC64       -> c "powerpc64"
-      C.PPC64LE     -> c "powerpc64le"
-      C.Sparc       -> c "sparc"
-      C.Sparc64     -> c "sparc64"
-      C.Arm         -> Not (c' $ AST.EEmpty "MACHINE_ARCH:M*arm*")
-      C.AArch64     -> c "aarch64"
-      C.Mips        -> Not (c' $ AST.EEmpty "MACHINE_ARCH:Mmips*")
-      C.SH          -> Not (c' $ AST.EEmpty "MACHINE_ARCH:Msh3*")
-      C.IA64        -> c "ia64"
+      C.I386        -> c  "i386"
+      C.X86_64      -> c  "x86_64"
+      C.PPC         -> c  "powerpc"
+      C.PPC64       -> c  "powerpc64"
+      C.PPC64LE     -> c  "powerpc64le"
+      C.Sparc       -> c  "sparc"
+      C.Sparc64     -> c  "sparc64"
+      C.Arm         -> c' "*arm*"
+      C.AArch64     -> c  "aarch64"
+      C.Mips        -> c' "mips*"
+      C.SH          -> c' "sh3*"
+      C.IA64        -> c  "ia64"
       C.S390        -> Literal False -- not supported by pkgsrc
       C.S390X       -> Literal False
-      C.Alpha       -> c "alpha"
-      C.Hppa        -> c "hppa"
+      C.Alpha       -> c  "alpha"
+      C.Hppa        -> c  "hppa"
       C.Rs6000      -> Literal False
-      C.M68k        -> c "m68k"
-      C.Vax         -> c "vax"
-      C.RISCV64     -> c "riscv64"
+      C.M68k        -> c  "m68k"
+      C.Vax         -> c  "vax"
+      C.RISCV64     -> c  "riscv64"
       C.LoongArch64 -> Literal False -- not supported by pkgsrc
       C.JavaScript  -> Literal False
       C.Wasm32      -> Literal False
       C.OtherArch _ -> Literal False
   where
     c :: Text -> Condition
-    c archName
-      = c' $ "${MACHINE_ARCH}" ?== "\"" <> archName <> "\""
+    c archName = c'' $ "${MACHINE_ARCH}" ?== "\"" <> archName <> "\""
 
-    c' :: AST.Expr PlainAST -> Condition
-    c' expr
-      = Expr
-        { expression = expr
-        , needsPrefs = True
-        }
+    c' :: Text -> Condition
+    c' archPat = c'' $ AST.ECompare () (AST.Value () ("${MACHINE_ARCH:M" <> archPat <> "}")) Nothing
+
+    c'' :: AST.Expr PlainAST -> Condition
+    c'' expr = Expr
+               { expression = expr
+               , needsPrefs = True
+               }
 
 -- |For each 'Conditional' in a 'CondBlock', if it has no branches, merge
 -- its 'condElse' to the block. If it has a single 'CondBranch' whose
