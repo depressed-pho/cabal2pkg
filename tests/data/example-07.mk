@@ -1,0 +1,3 @@
+.if ${FOO}
+FOO=
+.endif

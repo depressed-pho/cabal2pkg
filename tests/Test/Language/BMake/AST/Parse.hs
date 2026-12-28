@@ -193,3 +193,26 @@ test =
 test =
     testCase "roundtrip example-06.mk" $
     exactPrintMakefile ex06' @?= ex06
+
+-- example-07
+ex07 :: TL.Text
+ex07 = $(makeRelativeToProject "tests/data/example-07.mk" >>= embedStringFile)
+
+ex07' :: Makefile ExactPrint
+ex07' = Makefile
+        [ BDirective . DConditional $
+          Conditional () ( NE.fromList
+                           [ CondBranch
+                             (If ("", "", " ") (Expr ("", "") (ECompare "" (Value "" "${FOO}") Nothing)) Nothing)
+                             (Makefile [BAssignment $ Assignment ("", "", EOL) (Value "" "FOO") Set [] Nothing])
+                           ]
+                         ) Nothing (EndIf ("", "", "", EOL) Nothing)
+        ]
+
+test =
+    testCase "parse example-07.mk" $
+    parseMakefile ex07 @?= Right ex07'
+
+test =
+    testCase "roundtrip example-07.mk" $
+    exactPrintMakefile ex07' @?= ex07

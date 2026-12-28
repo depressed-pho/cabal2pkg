@@ -866,7 +866,7 @@ instance Parsable (Expr ExactPrint) where
 
             isEnd :: Char -> Bool
             {-# NOINLINE isEnd #-}
-            isEnd = AL.inClass ")!=>< \t#"
+            isEnd = AL.inClass ")!=>< \t\n#"
 
             appendAndGo :: Int -> Builder -> Parser Builder
             appendAndGo level valB =

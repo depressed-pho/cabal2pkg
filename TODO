@@ -5,10 +5,10 @@
 * DONE [#A] =HASKELL_UNRESTRICT_DEPENDENCIES= should only be generated to allow newer deps but not older ones
 * DONE [#B] Allow wip packages to update
 * DONE [#C] Can we somehow filter out duplicate dependencies listed in the same component? (pandoc-lua-marshal-0.3.0)
-* TODO [#A] Correct the grammar for the logical expression. It's wrong. See cond.c
-Parsing =.if defined(FOO) && !defined(BAR)= would fail atm.
-=.if (${FOO} == "0")= would fail too.
-=.if ${FOO}= should be interpreted as =.if defined(FOO)=.
+* DONE [#A] Correct the grammar for the logical expression. It's wrong. See cond.c
+- Parsing =.if defined(FOO) && !defined(BAR)= would fail atm.
+- =.if (${FOO} == "0")= would fail too.
+- =.if ${FOO}= should be interpreted as =.if ${FOO} !​= "" && ${FOO} !​= 0=.
 
 * TODO [#A] NOTE: Makefile:99: "empty(MACHINE_ARCH:M*arm*)" can be simplified to "!${MACHINE_ARCH:M*arm*}".
 Try running pkglint on sysutils/git-annex.
