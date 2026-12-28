@@ -11,6 +11,7 @@ import Data.Text.Lazy qualified as TL
 import Language.BMake.AST (parseMakefile, exactPrintMakefile)
 import Language.BMake.AST.ExactPrint (ExactPrint, EndOfLine(..))
 import Language.BMake.AST.Types
+import Prelude hiding (EQ)
 import Test.Tasty.HUnit ((@?=), testCase)
 
 -- example-00
@@ -138,3 +139,57 @@ test =
 test =
     testCase "roundtrip example-04.mk" $
     exactPrintMakefile ex04' @?= ex04
+
+-- example-05
+ex05 :: TL.Text
+ex05 = $(makeRelativeToProject "tests/data/example-05.mk" >>= embedStringFile)
+
+ex05' :: Makefile ExactPrint
+ex05' = Makefile
+        [ BDirective . DConditional $
+          Conditional () ( NE.fromList
+                           [ CondBranch
+                             (If ("", "", " ") (ExpLE ( "", "", ""
+                                                      , Expr ("", "") (ECompare " " (Value " " "${FOO}")
+                                                                                    (Just (EQ, Value "" "\"0\"")))
+                                                      )
+                                               ) Nothing)
+                             (Makefile [BAssignment $ Assignment ("", "", EOL) (Value "" "FOO") Set [] Nothing])
+                           ]
+                         ) Nothing (EndIf ("", "", "", EOL) Nothing)
+        ]
+
+test =
+    testCase "parse example-05.mk" $
+    parseMakefile ex05 @?= Right ex05'
+
+test =
+    testCase "roundtrip example-05.mk" $
+    exactPrintMakefile ex05' @?= ex05
+
+-- example-06
+ex06 :: TL.Text
+ex06 = $(makeRelativeToProject "tests/data/example-06.mk" >>= embedStringFile)
+
+ex06' :: Makefile ExactPrint
+ex06' = Makefile
+        [ BDirective . DConditional $
+          Conditional () ( NE.fromList
+                           [ CondBranch
+                             (If ("", "", " ") (ExpLE ( "", "", ""
+                                                      , Expr ("", "") (ECompare " " (Value " " "${FOO}")
+                                                                                    (Just (EQ, Value "" "0")))
+                                                      )
+                                               ) Nothing)
+                             (Makefile [BAssignment $ Assignment ("", "", EOL) (Value "" "FOO") Set [] Nothing])
+                           ]
+                         ) Nothing (EndIf ("", "", "", EOL) Nothing)
+        ]
+
+test =
+    testCase "parse example-06.mk" $
+    parseMakefile ex06 @?= Right ex06'
+
+test =
+    testCase "roundtrip example-06.mk" $
+    exactPrintMakefile ex06' @?= ex06

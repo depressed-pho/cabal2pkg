@@ -812,17 +812,66 @@ instance Parsable (Expr ExactPrint) where
                go level (argB <> TLB.singleton c)
 
       parseComp :: Parser (Expr ExactPrint)
-      parseComp =
-        do lhs <- parse
-           -- No whitespace parsing here, as LHS already contains that.
-           parseCompRHS lhs <|> pure (ECompare mempty lhs Nothing)
+      parseComp = do lhs <- parseLeaf
+                     -- No whitespace parsing here, as LHS already contains that.
+                     parseCompRHS lhs <|> pure (ECompare mempty lhs Nothing)
 
       parseCompRHS :: Value ExactPrint -> Parser (Expr ExactPrint)
       parseCompRHS lhs =
-        do op  <- parse
-           s0  <- parse
-           rhs <- parse
-           pure $ ECompare s0 lhs (Just (op, rhs))
+          do op  <- parse
+             s0  <- parse
+             rhs <- parseLeaf
+             pure $ ECompare s0 lhs (Just (op, rhs))
+
+      parseLeaf :: Parser (Value ExactPrint)
+      parseLeaf =
+          do val <- parseQuoted <|> parseBare
+             s   <- parse
+             pure $ Value s val
+
+      parseQuoted :: Parser Text
+      parseQuoted = do _   <- AL.char '"'
+                       val <- AL.scan '\0' go
+                       _   <- AL.char '"'
+                       pure $ T.singleton '"' <> val <> T.singleton '"'
+          where
+            go :: Char -- ^last character
+               -> Char -- ^current character
+               -> Maybe Char
+            go '\\' '\\' = Just '\0' -- Escaped backslash loses its special ability.
+            go _    '"'  = Nothing   -- Unescaped dquote ends the value.
+            go _    c    = Just c
+
+      parseBare :: Parser Text
+      parseBare = do valB <- go 0 mempty
+                     let val = TL.toStrict . TLB.toLazyText $ valB
+                     if T.null val
+                     then fail "empty bareword"
+                     else pure val
+          where
+            go :: Int -> Builder -> Parser Builder
+            go level valB =
+                do c <- AL.peekChar'
+                   case c of
+                     _ | c == '(' || c == '{' ->
+                           appendAndGo (level + 1) valB
+                       | (c == ')' || c == '}') && level > 0 ->
+                           appendAndGo (level - 1) valB
+                       | level /= 0 ->
+                           appendAndGo level valB
+                       | isEnd c ->
+                           pure valB
+                       | otherwise ->
+                           appendAndGo level valB
+
+            isEnd :: Char -> Bool
+            {-# NOINLINE isEnd #-}
+            isEnd = AL.inClass ")!=>< \t#"
+
+            appendAndGo :: Int -> Builder -> Parser Builder
+            appendAndGo level valB =
+                do c <- AL.anyChar
+                   go level (valB <> TLB.singleton c)
 
 instance Pretty (Expr ExactPrint) where
   pretty _ e
