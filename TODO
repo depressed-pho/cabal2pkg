@@ -13,6 +13,8 @@
 * DONE [#A] NOTE: Makefile:99: "empty(MACHINE_ARCH:M*arm*)" can be simplified to "!${MACHINE_ARCH:M*arm*}".
 Try running pkglint on sysutils/git-annex.
 
+* TODO [#A] Preserve PKGREVISION if the version doesn't change
+and don't suggest committing the change that only removes PKGREVISION.
 * TODO [#C] =cabal2pkg update=: Fall back to an older version if the latest one depends on a newer GHC
 This feature is really nice to have, but it doesn't work out in the general
 case. Consider the following scenario:
