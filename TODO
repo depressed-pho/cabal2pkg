@@ -15,6 +15,10 @@ Try running pkglint on sysutils/git-annex.
 
 * TODO [#A] Preserve PKGREVISION if the version doesn't change
 and don't suggest committing the change that only removes PKGREVISION.
+* TODO [#A] Preserve backslashes in variable assignments
+=cabal2pkg update= breaks lang/hs-lua.
+* TODO [#A] =cabal2pkg update= should suggest a package removal when it is bundled with GHC
+Likewise, =cabal2pkg init= should suggest not to package it.
 * TODO [#C] =cabal2pkg update=: Fall back to an older version if the latest one depends on a newer GHC
 This feature is really nice to have, but it doesn't work out in the general
 case. Consider the following scenario:
