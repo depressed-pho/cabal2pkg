@@ -21,6 +21,10 @@ and don't suggest committing the change that only removes PKGREVISION.
 Likewise, =cabal2pkg init= should suggest not to package it.
 * TODO [#A] =cabal2pkg update= should automatically remove dependencies on pkgsrc packages that are now bundled with GHC
 * TODO [#A] =cabal2pkg update= shouldn't parse the same =*.cabal= twice when the package is already the latest one
+* TODO [#A] Maybe migrate to Parsec?
+Parsing errors from attoparsec is terrible because of its
+always-backtracking behaviour. In fact it can produce no useful errors in
+most situations.
 * TODO [#C] =cabal2pkg update=: Fall back to an older version if the latest one depends on a newer GHC
 This feature is really nice to have, but it doesn't work out in the general
 case. Consider the following scenario:
