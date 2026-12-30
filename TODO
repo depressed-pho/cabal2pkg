@@ -13,6 +13,7 @@
 * DONE [#A] NOTE: Makefile:99: "empty(MACHINE_ARCH:M*arm*)" can be simplified to "!${MACHINE_ARCH:M*arm*}".
 Try running pkglint on sysutils/git-annex.
 
+* TODO [#A] Can't parse Makefile of security/hs-crypton
 * TODO [#A] Preserve PKGREVISION if the version doesn't change
 and don't suggest committing the change that only removes PKGREVISION.
 * TODO [#A] Preserve backslashes in variable assignments
