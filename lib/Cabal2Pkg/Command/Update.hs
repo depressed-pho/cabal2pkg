@@ -588,7 +588,7 @@ maybeRegenFiles :: HasCallStack
                 -> SrcDb.Package CLI
                 -> CLI ()
 maybeRegenFiles (UpdateOptions {..}) pkg =
-  do info "Checking if files still needs updating..."
+  do info "Checking if files still need updating..."
 
      -- Unlike examineOldMeta we always run "make fetch" and try to locate
      -- a tarball, because the distfile is guaranteed to stay the same.
